@@ -80,3 +80,14 @@ sudo -u agent-admin /home/agent-admin/agent-app/bin/monitor.sh
 ```
 
 앱이 실행 중이고 TCP `15034`가 `LISTEN` 상태이며 UFW가 활성화되어 있으면 `[OK]`가 세 줄 표시됩니다. 앱이나 포트 점검에 실패하면 종료 코드 `1`을 반환합니다. 방화벽 문제는 `[WARNING]`으로 표시합니다.
+
+## 6단계 · 자원 사용률과 로그
+
+5단계 설치 명령 중 `monitor.sh` 설치 명령을 다시 실행해 실습 서버의 스크립트를 갱신합니다. 앱이 켜진 상태에서 점검을 실행하고 최근 로그를 확인합니다.
+
+```bash
+sudo -u agent-admin /home/agent-admin/agent-app/bin/monitor.sh
+sudo -u agent-admin tail -n 2 /var/log/agent-app/monitor.log
+```
+
+CPU는 1초 동안의 사용률을, 메모리는 전체에서 사용 가능한 메모리를 뺀 비율을, 디스크는 루트 파티션(`/`)의 사용률을 표시합니다. CPU 20%, 메모리 10%, 디스크 80%를 초과하면 경고가 나오며, 실행할 때마다 로그 끝에 한 줄이 추가됩니다.
