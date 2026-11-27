@@ -48,3 +48,22 @@ sudo getfacl -p /home/agent-admin/agent-app/{upload_files,api_keys} /var/log/age
 ```
 
 세 계정 모두 `agent-common`에 속하고 `upload_files`를 읽고 쓸 수 있습니다. `api_keys`와 `/var/log/agent-app`은 `agent-core`에 속한 `agent-admin`과 `agent-dev`가 읽고 쓸 수 있습니다. 기본 ACL은 새 파일과 하위 폴더에도 그룹 권한을 물려주기 위한 설정입니다.
+
+## 4단계 · 제공 앱 실행
+
+제공 ZIP을 풀고 Ubuntu 실습 서버에 맞는 앱을 설치합니다. 아래는 `x86_64` 환경의 예시입니다.
+
+```bash
+sudo install -m 0750 -o root -g agent-core ./agent-app-linux-x86 /home/agent-admin/agent-app/agent-app-linux-x86
+sudo -u agent-admin bash scripts/run-agent-app.sh /home/agent-admin/agent-app/agent-app-linux-x86
+```
+
+처음 실행할 때 키 입력이 나오면 과제 원문에 지정된 한 줄을 입력합니다. 입력 문자는 화면에 보이지 않으며, 키는 실습 서버의 `api_keys/t_secret.key`에 저장됩니다.
+
+제공된 x86 실행 파일은 `AGENT_KEY_PATH`에 `api_keys` 폴더 경로를 받고 그 안에서 `secret.key`를 찾습니다. 실행 스크립트가 `secret.key`를 과제에서 요구한 `t_secret.key`에 연결합니다.
+
+부팅 검사 5단계가 모두 `[OK]`이고 마지막에 `Agent READY`가 표시되는지 확인합니다. 앱을 켜 둔 상태에서 다른 Ubuntu 터미널을 열고 아래 명령을 실행합니다. `0.0.0.0:15034`에 `LISTEN`이 표시되어야 합니다. 앱을 종료하려면 앱을 실행한 터미널에서 Ctrl+C를 누릅니다.
+
+```bash
+sudo ss -ltnp 'sport = :15034'
+```
