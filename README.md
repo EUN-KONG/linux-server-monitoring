@@ -91,3 +91,14 @@ sudo -u agent-admin tail -n 2 /var/log/agent-app/monitor.log
 ```
 
 CPU는 1초 동안의 사용률을, 메모리는 전체에서 사용 가능한 메모리를 뺀 비율을, 디스크는 루트 파티션(`/`)의 사용률을 표시합니다. CPU 20%, 메모리 10%, 디스크 80%를 초과하면 경고가 나오며, 실행할 때마다 로그 끝에 한 줄이 추가됩니다.
+
+## 7단계 · 로그 용량 관리
+
+5단계의 `monitor.sh` 설치 명령을 다시 실행해 갱신합니다. 다음 기록을 추가하면 `monitor.log`가 10MB(10,000,000바이트)를 넘는 경우, 기존 파일은 `monitor.log.1`로 옮기고 새 파일에 기록합니다. 현재 파일과 이전 파일 `.1`부터 `.9`까지 최대 10개를 유지합니다.
+
+```bash
+sudo -u agent-admin /home/agent-admin/agent-app/bin/monitor.sh
+sudo ls -lh /var/log/agent-app/monitor.log*
+```
+
+아직 10MB에 가까워진 적이 없다면 `monitor.log` 한 개만 표시됩니다.

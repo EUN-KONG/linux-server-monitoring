@@ -55,8 +55,26 @@ LC_ALL=C awk -v cpu="$cpu" -v mem="$mem" -v disk="$disk" '
     }
 '
 
-# 측정 결과 한 줄을 기존 로그 끝에 추가합니다.
+# 새 줄을 더했을 때의 파일 크기를 계산할 수 있게 먼저 줄을 만듭니다.
 log_file=/var/log/agent-app/monitor.log
-printf '[%(%Y-%m-%d %H:%M:%S)T] PID:%s CPU:%s%% MEM:%s%% DISK_USED:%s%%\n' \
-    -1 "$pid" "$cpu" "$mem" "$disk" >> "$log_file" || exit 1
+printf -v log_line '[%(%Y-%m-%d %H:%M:%S)T] PID:%s CPU:%s%% MEM:%s%% DISK_USED:%s%%' \
+    -1 "$pid" "$cpu" "$mem" "$disk"
+
+(
+    # 수동 실행과 자동 실행이 겹쳐도 한 번에 하나만 로그를 바꿉니다.
+    flock -x 9 || exit 1
+    if [[ -f "$log_file" ]]; then
+        log_size=$(stat -c %s -- "$log_file") || exit 1
+        if (( log_size + ${#log_line} + 1 > 10000000 )); then
+            # 오래된 쪽부터 번호를 하나씩 올리고, .9는 새 기록으로 교체합니다.
+            for (( index = 8; index >= 1; index-- )); do
+                if [[ -f "$log_file.$index" ]]; then
+                    mv -fT -- "$log_file.$index" "$log_file.$((index + 1))" || exit 1
+                fi
+            done
+            mv -fT -- "$log_file" "$log_file.1" || exit 1
+        fi
+    fi
+    printf '%s\n' "$log_line" >> "$log_file"
+) 9< "${log_file%/*}" || exit 1
 printf '[OK] 로그 기록 완료 (%s)\n' "$log_file"
