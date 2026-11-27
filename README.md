@@ -102,3 +102,16 @@ sudo ls -lh /var/log/agent-app/monitor.log*
 ```
 
 아직 10MB에 가까워진 적이 없다면 `monitor.log` 한 개만 표시됩니다.
+
+## 8단계 · cron으로 매분 실행
+
+Ubuntu 실습 서버에서 cron 서비스를 시작합니다. 아래 등록 명령은 `agent-admin`에게 기존 crontab이 없을 때 사용합니다. 기존 일정이 있다면 `sudo crontab -u agent-admin -e`로 열고 `config/agent-admin.crontab`의 내용을 추가합니다.
+
+```bash
+sudo systemctl enable --now cron
+sudo crontab -u agent-admin config/agent-admin.crontab
+sudo crontab -u agent-admin -l
+sudo -u agent-admin tail -n 2 /var/log/agent-app/monitor.log
+```
+
+앱을 켜 둔 상태에서 수동 점검 없이 1~2분 뒤 마지막 명령을 다시 실행합니다. 새 시각의 로그가 추가되면 자동 실행을 확인한 것입니다.

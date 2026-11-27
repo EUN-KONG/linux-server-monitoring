@@ -1,0 +1,2 @@
+# 매분 앱 상태를 점검합니다. 성공 기록은 monitor.log에 남습니다.
+* * * * * /home/agent-admin/agent-app/bin/monitor.sh >/dev/null
