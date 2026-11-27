@@ -22,3 +22,15 @@ sudo ss -ltnp | awk '/sshd/'
 ```
 
 `sshd` 항목에 `:20022`가 표시되어야 합니다. 다른 터미널에서 `ssh -p 20022 일반계정@서버주소`로 접속을 확인합니다.
+
+## 2단계 · UFW 방화벽
+
+1단계에서 SSH 포트가 `20022`인지 확인한 뒤, 기존 UFW 규칙이 없는 Ubuntu 실습 서버의 콘솔에서 실행합니다.
+
+```bash
+sudo apt install ufw
+sudo bash scripts/setup-firewall.sh
+sudo ufw status verbose
+```
+
+`Status: active`는 방화벽이 켜졌다는 뜻이고, `deny (incoming)`은 들어오는 연결을 기본적으로 차단한다는 뜻입니다. `ALLOW IN` 목록에는 `20022/tcp`(SSH)와 `15034/tcp`(앱)만 표시되어야 합니다. IPv6가 켜져 있으면 같은 포트가 `(v6)`로 한 번 더 나옵니다.
