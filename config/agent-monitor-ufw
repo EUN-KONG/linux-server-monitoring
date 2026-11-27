@@ -1,0 +1,2 @@
+# agent-admin이 비밀번호 없이 UFW 상태 조회 명령만 실행할 수 있게 합니다.
+agent-admin ALL=(root) NOPASSWD: /usr/sbin/ufw status

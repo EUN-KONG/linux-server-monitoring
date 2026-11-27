@@ -67,3 +67,16 @@ sudo -u agent-admin bash scripts/run-agent-app.sh /home/agent-admin/agent-app/ag
 ```bash
 sudo ss -ltnp 'sport = :15034'
 ```
+
+## 5단계 · 앱과 방화벽 상태 점검
+
+Ubuntu 실습 서버에서 스크립트를 설치합니다. 상태 조회용 설정은 `agent-admin`에게 `ufw status` 실행 권한만 부여합니다.
+
+```bash
+sudo install -d -m 0750 -o root -g agent-core /home/agent-admin/agent-app/bin
+sudo install -m 0750 -o agent-dev -g agent-core monitor.sh /home/agent-admin/agent-app/bin/monitor.sh
+sudo visudo -cf config/agent-monitor-ufw && sudo install -m 0440 -o root -g root config/agent-monitor-ufw /etc/sudoers.d/agent-monitor-ufw
+sudo -u agent-admin /home/agent-admin/agent-app/bin/monitor.sh
+```
+
+앱이 실행 중이고 TCP `15034`가 `LISTEN` 상태이며 UFW가 활성화되어 있으면 `[OK]`가 세 줄 표시됩니다. 앱이나 포트 점검에 실패하면 종료 코드 `1`을 반환합니다. 방화벽 문제는 `[WARNING]`으로 표시합니다.
